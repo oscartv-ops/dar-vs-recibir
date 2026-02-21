@@ -3,26 +3,27 @@ import { saveDay, onDataChange } from "./firebase";
 
 const ACTIVITIES = {
   dar: [
-    { id: "tareas_casa", label: "Tareas del hogar", icon: "🏠", points: 3, unit: "veces" },
-    { id: "cocinar", label: "Cocinar para la familia", icon: "🍳", points: 4, unit: "veces" },
-    { id: "trabajo", label: "Horas de trabajo", icon: "💼", points: 5, unit: "horas" },
-    { id: "estudio", label: "Horas de estudio", icon: "📚", points: 5, unit: "horas" },
-    { id: "aprender_youtube", label: "Aprender (YouTube/cursos)", icon: "🎓", points: 3, unit: "horas" },
-    { id: "ejercicio", label: "Ejercicio / deporte", icon: "🏃", points: 3, unit: "veces" },
-    { id: "ayudar_otros", label: "Ayudar a alguien", icon: "🤝", points: 4, unit: "veces" },
-    { id: "lectura", label: "Lectura productiva", icon: "📖", points: 3, unit: "horas" },
-    { id: "proyecto_personal", label: "Proyecto personal", icon: "🔧", points: 4, unit: "horas" },
-    { id: "madrugar", label: "Madrugar (antes 8am)", icon: "🌅", points: 2, unit: "veces" },
+    { id: "tareas_casa", label: "Tareas del hogar", icon: "🏠", points: 1, unit: "horas" },
+    { id: "tarea_basica", label: "Tarea del hogar básica", icon: "🧹", points: 0.25, unit: "veces" },
+    { id: "cocinar", label: "Cocinar para la familia", icon: "🍳", points: 1, unit: "horas" },
+    { id: "trabajo", label: "Horas de trabajo", icon: "💼", points: 1, unit: "horas" },
+    { id: "estudio", label: "Horas de estudio", icon: "📚", points: 1, unit: "horas" },
+    { id: "aprender_youtube", label: "Aprender (YouTube/cursos)", icon: "🎓", points: 1, unit: "horas" },
+    { id: "ejercicio", label: "Ejercicio / deporte", icon: "🏃", points: 1, unit: "horas" },
+    { id: "ayudar_otros", label: "Ayudar a alguien", icon: "🤝", points: 1, unit: "horas" },
+    { id: "lectura", label: "Lectura productiva", icon: "📖", points: 0.5, unit: "horas" },
+    { id: "proyecto_personal", label: "Proyecto personal", icon: "🔧", points: 1, unit: "horas" },
+    { id: "madrugar", label: "Madrugar (antes 8am)", icon: "🌅", points: 1, unit: "veces" },
   ],
   recibir: [
-    { id: "redes_sociales", label: "Redes sociales", icon: "📱", points: -2, unit: "horas" },
-    { id: "youtube_ocio", label: "YouTube sin propósito", icon: "📺", points: -2, unit: "horas" },
+    { id: "redes_sociales", label: "Redes sociales", icon: "📱", points: -1, unit: "horas" },
+    { id: "youtube_ocio", label: "YouTube sin propósito", icon: "📺", points: -1, unit: "horas" },
     { id: "videojuegos", label: "Videojuegos", icon: "🎮", points: -1, unit: "horas" },
     { id: "series_peliculas", label: "Series / películas", icon: "🍿", points: -1, unit: "horas" },
-    { id: "comida_basura", label: "Comida basura", icon: "🍔", points: -2, unit: "veces" },
-    { id: "dormir_tarde", label: "Acostarse tarde (+12am)", icon: "🌙", points: -2, unit: "veces" },
-    { id: "quejarse", label: "Quejarse sin actuar", icon: "😤", points: -3, unit: "veces" },
-    { id: "procrastinar", label: "Procrastinar tarea importante", icon: "⏰", points: -3, unit: "veces" },
+    { id: "comida_basura", label: "Comida basura", icon: "🍔", points: -1, unit: "veces" },
+    { id: "dormir_tarde", label: "Acostarse tarde (+12am)", icon: "🌙", points: -1, unit: "veces" },
+    { id: "quejarse", label: "Quejarse sin actuar", icon: "😤", points: -1, unit: "veces" },
+    { id: "procrastinar", label: "Procrastinar tarea importante", icon: "⏰", points: -1, unit: "veces" },
   ],
 };
 
@@ -116,7 +117,6 @@ const ActivityRow = ({ activity, qty, onChange }) => (
   </div>
 );
 
-// Pantalla de selección de jugador
 const PlayerSelect = ({ onSelect }) => (
   <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
     <div className="text-center px-6">
@@ -142,7 +142,6 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const saveTimeout = useRef(null);
 
-  // Escuchar Firebase en tiempo real
   useEffect(() => {
     const unsubscribe = onDataChange((data) => {
       setAllDays(data);
@@ -162,12 +161,10 @@ export default function App() {
 
   const setQty = (actId, qty) => {
     const updated = { ...dayData, [actId]: qty };
-    // Actualización optimista local
     setAllDays((prev) => ({
       ...prev,
       [selectedDate]: { ...prev[selectedDate], [currentPlayer]: updated },
     }));
-    // Debounce para no saturar Firebase
     if (saveTimeout.current) clearTimeout(saveTimeout.current);
     saveTimeout.current = setTimeout(() => {
       saveDay(selectedDate, currentPlayer, updated);
